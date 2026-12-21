@@ -1,0 +1,2091 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Champion BLE Touch — iOS &amp; Android</title>
+  <style>
+    :root {
+      --bg: #080a0f;
+      --panel: #111622;
+      --card: #171e2d;
+      --card-hover: #1e273a;
+      --border: #243047;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --cyan: #22d3ee;
+      --cyan-bg: rgba(34, 211, 238, 0.12);
+      --cyan-bd: rgba(34, 211, 238, 0.38);
+      --emerald: #34d399;
+      --emerald-bg: rgba(52, 211, 153, 0.12);
+      --emerald-bd: rgba(52, 211, 153, 0.38);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.12);
+      --amber-bd: rgba(251, 191, 36, 0.38);
+      --rose: #fb7185;
+      --rose-bg: rgba(251, 113, 133, 0.12);
+      --rose-bd: rgba(251, 113, 133, 0.38);
+      --violet: #a78bfa;
+      --violet-bg: rgba(167, 139, 250, 0.12);
+      --violet-bd: rgba(167, 139, 250, 0.38);
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100%;
+      overflow-x: hidden;
+      overscroll-behavior-y: contain;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      touch-action: manipulation;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(8, 10, 15, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #06b6d4, #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(6, 182, 212, 0.25);
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--dim);
+      flex-shrink: 0;
+    }
+    .dot.online { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+    .dot.sim { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 13px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+
+    .btn-primary {
+      background: var(--cyan);
+      color: #061018;
+      box-shadow: 0 6px 18px rgba(34, 211, 238, 0.22);
+    }
+    .btn-primary:hover { background: #38e0fa; }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #051610;
+    }
+    .btn-emerald:hover { background: #4ade80; }
+
+    .btn-sim {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid var(--amber-bd);
+    }
+    .btn-sim.active {
+      background: var(--amber);
+      color: #161004;
+      border-color: var(--amber);
+    }
+
+    .btn-ghost {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: var(--card-hover); }
+
+    .btn-cyan-soft {
+      background: var(--cyan-bg);
+      color: var(--cyan);
+      border: 1px solid var(--cyan-bd);
+    }
+
+    .btn-rose-soft {
+      background: var(--rose-bg);
+      color: var(--rose);
+      border: 1px solid var(--rose-bd);
+    }
+
+    /* Notice */
+    .notice-wrap {
+      max-width: 980px;
+      margin: 12px auto 0;
+      padding: 0 14px;
+    }
+
+    .notice {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-bd);
+      color: #fde68a;
+      border-radius: 14px;
+      padding: 10px 13px;
+      font-size: 12px;
+      line-height: 1.45;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 14px 92px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 820px) {
+      .grid-2 {
+        grid-template-columns: 5fr 7fr;
+        align-items: start;
+      }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      min-width: 0;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 3px 0 0;
+    }
+
+    .pill {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #cbd5e1;
+    }
+    .pill.online { background: var(--emerald-bg); color: var(--emerald); }
+    .pill.sim { background: var(--amber-bg); color: var(--amber); }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 11px;
+      margin-bottom: 12px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .filter-toggle {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .filter-opt {
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .filter-opt.active {
+      background: var(--cyan);
+      color: #061018;
+    }
+
+    /* Watch Mirror */
+    .watch-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .watch-bezel {
+      position: relative;
+      width: 192px;
+      height: 224px;
+      border-radius: 36px;
+      background: linear-gradient(180deg, #334155, #1e293b 50%, #0f172a);
+      padding: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .watch-crown {
+      position: absolute;
+      right: -7px;
+      top: 64px;
+      width: 7px;
+      height: 40px;
+      border-radius: 0 5px 5px 0;
+      background: #475569;
+      border: 1px solid #64748b;
+      border-left: none;
+    }
+
+    .watch-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 26px;
+      background: #000;
+      border: 1px solid #1e293b;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .watch-top {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .watch-center {
+      text-align: center;
+      margin: auto 0;
+    }
+
+    .watch-clock {
+      font-family: var(--mono);
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+
+    .watch-event {
+      margin-top: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--cyan);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .watch-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid #1e293b;
+    }
+
+    .watch-stat-box {
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 5px 6px;
+      text-align: center;
+    }
+
+    .watch-stat-lbl {
+      font-size: 9px;
+      color: var(--muted);
+    }
+
+    .watch-stat-val {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @keyframes watchShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-4px) rotate(-1deg); }
+      40% { transform: translateX(4px) rotate(1deg); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+    .watch-vibrate { animation: watchShake 0.35s ease-in-out; }
+
+    /* Quick Reads */
+    .quick-reads {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .quick-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .quick-tile:active { transform: scale(0.95); }
+    .quick-tile:hover { background: var(--card-hover); }
+
+    /* Macro Grid */
+    .macro-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 520px) {
+      .macro-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .macro-wrap { position: relative; min-width: 0; overflow: hidden; }
+
+    .macro-btn {
+      width: 100%;
+      min-height: 82px;
+      border-radius: 16px;
+      padding: 12px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1px solid var(--cyan-bd);
+      background: var(--cyan-bg);
+      color: var(--cyan);
+      transition: transform 0.12s ease;
+    }
+    .macro-btn:active { transform: scale(0.96); }
+    .macro-btn.c-emerald { border-color: var(--emerald-bd); background: var(--emerald-bg); color: var(--emerald); }
+    .macro-btn.c-amber   { border-color: var(--amber-bd); background: var(--amber-bg); color: var(--amber); }
+    .macro-btn.c-rose    { border-color: var(--rose-bd); background: var(--rose-bg); color: var(--rose); }
+    .macro-btn.c-violet  { border-color: var(--violet-bd); background: var(--violet-bg); color: var(--violet); }
+
+    .macro-name {
+      font-size: 13px;
+      font-weight: 800;
+      padding-right: 26px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .macro-hex {
+      font-family: var(--mono);
+      font-size: 10px;
+      opacity: 0.85;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .macro-edit {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(8, 10, 15, 0.72);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .macro-edit:hover { color: #fff; }
+
+    /* Inputs */
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+
+    .label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .input, .select {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #fff;
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--cyan); }
+    .input-mono { font-family: var(--mono); text-transform: uppercase; color: var(--cyan); }
+
+    .row-input {
+      display: flex;
+      gap: 8px;
+    }
+    .row-input .input { flex: 1; min-width: 0; }
+
+    .divider {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Hex Keypad */
+    .hex-pad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .hex-key {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 0;
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .hex-key:active { transform: scale(0.94); background: var(--card-hover); }
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Log Console */
+    .log-panel {
+      display: flex;
+      flex-direction: column;
+      height: 440px;
+    }
+
+    .log-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding-right: 2px;
+    }
+
+    .log-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .log-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      margin-bottom: 4px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 800;
+      margin-right: 6px;
+    }
+    .tag-tx { background: var(--cyan-bg); color: var(--cyan); }
+    .tag-rx { background: var(--emerald-bg); color: var(--emerald); }
+    .tag-sys { background: #1e293b; color: #cbd5e1; }
+
+    /* Watchface */
+    .wf-canvas-wrap {
+      padding: 12px;
+      border-radius: 34px;
+      background: linear-gradient(180deg, #334155, #0f172a);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.5);
+    }
+
+    #wfCanvas {
+      display: block;
+      border-radius: 24px;
+      background: #000;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .color-pick {
+      width: 100%;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      padding: 3px;
+      cursor: pointer;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--card);
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--cyan);
+      width: 0%;
+      transition: width 0.12s ease;
+    }
+
+    .checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text);
+    }
+    .checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    /* GATT Cards */
+    .gatt-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 11px;
+      margin-bottom: 10px;
+      line-height: 1.6;
+    }
+    .gatt-card:last-child { margin-bottom: 0; }
+    .gatt-uuid { color: var(--cyan); font-weight: 800; word-break: break-all; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(17, 22, 34, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .bottom-nav-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 6px 8px;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 7px 4px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .nav-btn.active {
+      color: var(--cyan);
+      background: var(--cyan-bg);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.78);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    @media (min-width: 560px) {
+      .modal-backdrop { align-items: center; }
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: 64px;
+      right: 12px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 300px;
+      width: calc(100% - 24px);
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: var(--panel);
+      border: 1px solid var(--cyan-bd);
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.2s ease;
+    }
+    .toast.ok { border-color: var(--emerald-bd); color: #a7f3d0; }
+    .toast.warn { border-color: var(--amber-bd); color: #fde68a; }
+    .toast.err { border-color: var(--rose-bd); color: #fecdd3; }
+
+    .svg-ico {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .svg-sm { width: 15px; height: 15px; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg class="svg-ico" style="color:#fff" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6V3h6v3M9 18v3h6v-3"/></svg>
+        </div>
+        <div style="min-width:0">
+          <h1 class="brand-title">Champion BLE Touch</h1>
+          <div class="status-line">
+            <span id="statusDot" class="dot"></span>
+            <span id="statusText">Desconectado</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="simModeBtn" type="button" class="btn btn-sim">Simulador</button>
+        <button id="connectBtn" type="button" class="btn btn-primary">
+          <svg class="svg-ico svg-sm" viewBox="0 0 24 24"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>
+          <span id="connectBtnLabel">Conectar BLE</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Web Bluetooth Notice -->
+  <div id="bleNotice" class="notice-wrap hidden">
+    <div class="notice">
+      <svg class="svg-ico" style="color:var(--amber)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      <div id="bleNoticeText">
+        Web Bluetooth não está ativo neste navegador. Use o botão <strong>Simulador</strong> para testar aqui, ou abra o link HTTPS no <strong>Bluefy (iPhone)</strong> ou <strong>Chrome (Android)</strong>.
+      </div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <main>
+
+    <!-- TAB 1: CONTROLE -->
+    <section id="tab-control" class="tab-panel">
+      <div class="filter-bar">
+        <span>Filtro ao buscar BLE:</span>
+        <div class="filter-toggle">
+          <button id="filterChampionBtn" type="button" class="filter-opt active">Só Champion</button>
+          <button id="filterAllBtn" type="button" class="filter-opt">Mostrar Todos</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Watch Mirror -->
+        <div class="panel watch-stage">
+          <div class="panel-head" style="width:100%; margin-bottom:0">
+            <h2 class="panel-title">Display Espelho</h2>
+            <span id="modeBadge" class="pill">OFFLINE</span>
+          </div>
+
+          <div id="watchFrame" class="watch-bezel">
+            <div class="watch-crown"></div>
+            <div class="watch-screen">
+              <div class="watch-top">
+                <span id="watchBtIcon">BLE</span>
+                <span id="watchDate">--/--</span>
+              </div>
+              <div class="watch-center">
+                <div id="watchClock" class="watch-clock">00:00</div>
+                <div id="watchEventLabel" class="watch-event">Pronto para conectar</div>
+              </div>
+              <div class="watch-stats">
+                <div class="watch-stat-box">
+                  <div class="watch-stat-lbl">Passos</div>
+                  <div id="watchSteps" class="watch-stat-val" style="color:var(--emerald)">--</div>
+                </div>
+                <div class="watch-stat-box">
+                  <div class="watch-stat-lbl">Último RX</div>
+                  <div id="watchLastRx" class="watch-stat-val" style="color:var(--cyan)">--</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="quick-reads">
+            <button id="btnReadSteps" type="button" class="quick-tile">
+              <svg class="svg-ico" style="color:var(--emerald)" viewBox="0 0 24 24"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/></svg>
+              <span>Ler FEA1</span>
+            </button>
+            <button id="btnReadMac" type="button" class="quick-tile">
+              <svg class="svg-ico" style="color:var(--violet)" viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/></svg>
+              <span>Ler FEC9</span>
+            </button>
+            <button id="btnToggleNotify" type="button" class="quick-tile">
+              <svg class="svg-ico" style="color:var(--cyan)" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+              <span id="notifyBtnLabel">Notify OFF</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Touch Macros -->
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Painel Touch de Comandos</h2>
+              <p class="panel-sub">Toque para enviar via <span style="font-family:var(--mono);color:var(--cyan)">F0080003</span> ou edite o HEX.</p>
+            </div>
+            <button id="openAddMacroBtn" type="button" class="btn btn-cyan-soft">+ Novo Botão</button>
+          </div>
+
+          <div id="macroGrid" class="macro-grid"></div>
+
+          <div class="divider">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+              <span class="label" style="margin:0">Descoberta Automática (F0080003 → F0080002)</span>
+              <button id="btnAutoProbe" type="button" class="btn btn-cyan-soft" style="padding:6px 10px;font-size:11px">Sondar Relógio</button>
+            </div>
+            <div id="miniRxFeed" style="background:var(--card);border:1px solid var(--border);border-radius:11px;padding:8px 10px;font-family:var(--mono);font-size:11px;color:var(--muted);min-height:42px;word-break:break-all">
+              Aguardando conexão BLE (Notify liga automaticamente ao conectar)...
+            </div>
+          </div>
+
+          <div class="divider">
+            <label for="quickTextInput" class="label">Enviar Texto / Alerta (UTF-8 → HEX)</label>
+            <div class="row-input">
+              <input id="quickTextInput" class="input" type="text" maxlength="48" placeholder="Ex: Alerta Sistema OK" />
+              <button id="sendQuickTextBtn" type="button" class="btn btn-emerald">Enviar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CONSOLE -->
+    <section id="tab-console" class="tab-panel hidden">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Construtor de Pacote HEX</h2>
+          </div>
+
+          <div class="field">
+            <label for="channelSelect" class="label">Característica de Destino</label>
+            <select id="channelSelect" class="select" style="font-family:var(--mono)">
+              <option value="f008_write">F0080003 (Principal • Write)</option>
+              <option value="f008_wnr">F0080003 (Principal • NoResp)</option>
+              <option value="f002_wnr">F0020003 (Rápido / Watchface)</option>
+              <option value="fee7_fec7">FEC7 (WeChat • Write)</option>
+              <option value="fee7_fea2">FEA2 (WeChat • Write)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="hexInput" class="label">Payload em Hexadecimal</label>
+            <input id="hexInput" class="input input-mono" type="text" value="A5 01 00 01" placeholder="Ex: A5 01 00 01" />
+          </div>
+
+          <div id="hexKeypad" class="hex-pad"></div>
+
+          <div class="btn-row-2">
+            <button id="clearHexBtn" type="button" class="btn btn-ghost">Limpar HEX</button>
+            <button id="sendHexBtn" type="button" class="btn btn-primary">Disparar Pacote</button>
+          </div>
+        </div>
+
+        <div class="panel log-panel">
+          <div class="panel-head" style="padding-bottom:10px; border-bottom:1px solid var(--border)">
+            <div>
+              <h2 class="panel-title">Monitor TX / RX</h2>
+              <p class="panel-sub">Respostas de F0080002 e F0020002</p>
+            </div>
+            <div style="display:flex; gap:6px">
+              <button id="copyLogBtn" type="button" class="btn btn-ghost" style="padding:6px 10px">Copiar</button>
+              <button id="clearLogBtn" type="button" class="btn btn-ghost" style="padding:6px 10px">Limpar</button>
+            </div>
+          </div>
+          <div id="logContainer" class="log-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: WATCHFACE -->
+    <section id="tab-watchface" class="tab-panel hidden">
+      <div class="grid-2">
+        <div class="panel watch-stage">
+          <div class="panel-head" style="width:100%; margin-bottom:0">
+            <h2 class="panel-title">Prévia da Watchface</h2>
+            <span id="wfResLabel" class="pill">240 × 280 px</span>
+          </div>
+
+          <div class="wf-canvas-wrap">
+            <canvas id="wfCanvas" width="240" height="280"></canvas>
+          </div>
+
+          <div class="btn-row-2" style="width:100%">
+            <button id="downloadBinBtn" type="button" class="btn btn-ghost">Baixar RGB565 .bin</button>
+            <button id="streamWfBtn" type="button" class="btn btn-primary">Enviar via F002</button>
+          </div>
+
+          <div id="streamProgressWrap" class="hidden" style="width:100%">
+            <div style="display:flex; justify-content:space-between; font-family:var(--mono); font-size:11px; color:var(--cyan)">
+              <span>Enviando F0020003...</span>
+              <span id="streamProgressPct">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div id="streamProgressBar" class="progress-bar-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Personalizar Mostrador</h2>
+          </div>
+
+          <div class="field">
+            <label for="wfBgInput" class="label">Imagem de Fundo (Opcional)</label>
+            <input id="wfBgInput" class="input" type="file" accept="image/*" />
+          </div>
+
+          <div class="field">
+            <label for="wfLabelInput" class="label">Texto / Assinatura na Tela</label>
+            <input id="wfLabelInput" class="input" type="text" value="CHAMPION OS" maxlength="18" />
+          </div>
+
+          <div class="field">
+            <div class="color-grid">
+              <div>
+                <label for="wfColor1" class="label">Cor 1</label>
+                <input id="wfColor1" class="color-pick" type="color" value="#0ea5e9" />
+              </div>
+              <div>
+                <label for="wfColor2" class="label">Cor 2</label>
+                <input id="wfColor2" class="color-pick" type="color" value="#0f172a" />
+              </div>
+              <div>
+                <label for="wfAccent" class="label">Hora</label>
+                <input id="wfAccent" class="color-pick" type="color" value="#ffffff" />
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="wfStyleSelect" class="label">Layout do Relógio</label>
+            <select id="wfStyleSelect" class="select">
+              <option value="cyber">Cyber Digital (Centro)</option>
+              <option value="minimal">Minimalista (Topo)</option>
+              <option value="hud">HUD Técnico (Vertical)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="wfChunkSize" class="label">Tamanho do Bloco BLE (<span id="wfChunkVal">128</span> bytes)</label>
+            <input id="wfChunkSize" type="range" min="20" max="240" step="20" value="128" style="width:100%; accent-color:var(--cyan)" />
+          </div>
+
+          <div class="checks">
+            <label><input id="wfShowStats" type="checkbox" checked /> Mostrar Passos &amp; Data</label>
+            <label><input id="wfShowRing" type="checkbox" checked /> Anel de Progresso</label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: GATT & BACKUP -->
+    <section id="tab-gatt" class="tab-panel hidden">
+      <div class="panel" style="margin-bottom:14px">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Mapa GATT do seu Champion</h2>
+            <p class="panel-sub">100% offline • sem dependências externas • pronto para Bluefy (iOS).</p>
+          </div>
+          <span class="pill online">3 Serviços</span>
+        </div>
+
+        <div class="gatt-card">
+          <div class="gatt-uuid">F0080001-0451-4000-B000-000000000000</div>
+          <div style="color:var(--muted)">• <span style="color:var(--emerald)">F0080002</span> (Notify) — Retorno de sensores e respostas</div>
+          <div style="color:var(--muted)">• <span style="color:var(--amber)">F0080003</span> (Write / NoResp) — Envio de comandos HEX</div>
+        </div>
+
+        <div class="gatt-card">
+          <div class="gatt-uuid">F0020001-0451-4000-B000-000000000000</div>
+          <div style="color:var(--muted)">• <span style="color:var(--emerald)">F0020002</span> (Notify) — Confirmação de blocos</div>
+          <div style="color:var(--muted)">• <span style="color:var(--amber)">F0020003</span> (WriteNoResp) — Stream rápido (watchfaces)</div>
+        </div>
+
+        <div class="gatt-card">
+          <div class="gatt-uuid">0000FEE7-0000-1000-8000-00805F9B34FB</div>
+          <div style="color:var(--muted)">• <span style="color:var(--violet)">FEC9</span> (Read) • <span style="color:var(--emerald)">FEA1</span> (Read/Notify) • <span style="color:var(--amber)">FEC7 / FEA2</span> (Write)</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Backup dos Botões (JSON)</h2>
+            <p class="panel-sub">Exporte ou importe seus comandos HEX salvos.</p>
+          </div>
+        </div>
+        <div class="btn-row-2">
+          <button id="exportJsonBtn" type="button" class="btn btn-ghost">Exportar JSON</button>
+          <label class="btn btn-cyan-soft" style="cursor:pointer">
+            Importar JSON
+            <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button type="button" data-tab="control" class="nav-btn active">
+        <svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Controle</span>
+      </button>
+      <button type="button" data-tab="console" class="nav-btn">
+        <svg class="svg-ico" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        <span>Console</span>
+      </button>
+      <button type="button" data-tab="watchface" class="nav-btn">
+        <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        <span>Mostrador</span>
+      </button>
+      <button type="button" data-tab="gatt" class="nav-btn">
+        <svg class="svg-ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+        <span>GATT</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Macro Modal -->
+  <div id="macroModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="panel-head">
+        <h3 id="macroModalTitle" class="panel-title">Editar Botão Touch</h3>
+        <button id="closeMacroModalBtn" type="button" class="btn btn-ghost" style="padding:5px 9px">✕</button>
+      </div>
+
+      <input id="macroIdInput" type="hidden" />
+
+      <div class="field">
+        <label for="macroNameInput" class="label">Nome do Botão</label>
+        <input id="macroNameInput" class="input" type="text" maxlength="22" placeholder="Ex: Vibrar Relógio" />
+      </div>
+
+      <div class="btn-row-2 field">
+        <div>
+          <label for="macroChannelInput" class="label">Canal BLE</label>
+          <select id="macroChannelInput" class="select" style="font-family:var(--mono); font-size:12px">
+            <option value="f008_write">F0080003 (Write)</option>
+            <option value="f008_wnr">F0080003 (NoResp)</option>
+            <option value="f002_wnr">F0020003 (Fast)</option>
+            <option value="fee7_fec7">FEC7</option>
+          </select>
+        </div>
+        <div>
+          <label for="macroColorInput" class="label">Cor</label>
+          <select id="macroColorInput" class="select" style="font-size:12px">
+            <option value="cyan">Ciano</option>
+            <option value="emerald">Verde</option>
+            <option value="amber">Âmbar</option>
+            <option value="rose">Rosa</option>
+            <option value="violet">Violeta</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="macroHexInput" class="label">Bytes em HEX</label>
+        <input id="macroHexInput" class="input input-mono" type="text" placeholder="Ex: A5 01 00 01" />
+      </div>
+
+      <div style="display:flex; justify-content:space-between; gap:8px; margin-top:14px">
+        <button id="deleteMacroBtn" type="button" class="btn btn-rose-soft hidden">Excluir</button>
+        <div style="display:flex; gap:8px; margin-left:auto">
+          <button id="cancelMacroBtn" type="button" class="btn btn-ghost">Cancelar</button>
+          <button id="saveMacroBtn" type="button" class="btn btn-primary">Salvar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <script>
+    (() => {
+      const UUIDS = {
+        F008_SVC: 'f0080001-0451-4000-b000-000000000000',
+        F008_RX:  'f0080002-0451-4000-b000-000000000000',
+        F008_TX:  'f0080003-0451-4000-b000-000000000000',
+        F002_SVC: 'f0020001-0451-4000-b000-000000000000',
+        F002_RX:  'f0020002-0451-4000-b000-000000000000',
+        F002_TX:  'f0020003-0451-4000-b000-000000000000',
+        FEE7_SVC: 0xFEE7,
+        FEC7_TX:  0xFEC7,
+        FEC9_RD:  0xFEC9,
+        FEA1_RD:  0xFEA1,
+        FEA2_RW:  0xFEA2
+      };
+
+      const STORAGE_KEY = 'champion_ble_macros_v2';
+      const DEFAULT_MACROS = [
+        { id: 'm1', name: 'Handshake (A1)', channel: 'f008_write', hex: 'A1 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00', color: 'cyan' },
+        { id: 'm2', name: 'Ler Bateria (A0)', channel: 'f008_write', hex: 'A0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00', color: 'amber' },
+        { id: 'm3', name: 'Medir BPM (D0)', channel: 'f008_write', hex: 'D0 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00', color: 'rose' },
+        { id: 'm4', name: 'Parar BPM (D0)', channel: 'f008_write', hex: 'D0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00', color: 'violet' },
+        { id: 'm5', name: 'Passos (A8)', channel: 'f008_write', hex: 'A8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00', color: 'emerald' },
+        { id: 'm6', name: 'Vibrar / Achar', channel: 'f008_wnr', hex: 'B5 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00', color: 'cyan' }
+      ];
+
+      const state = {
+        connected: false,
+        simMode: false,
+        notifyActive: false,
+        filterOnlyChampion: true,
+        device: null,
+        server: null,
+        chars: {},
+        macros: loadMacros(),
+        logs: [],
+        simSteps: 4280,
+        wfBgImg: null,
+        streaming: false
+      };
+
+      function loadMacros() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length) return parsed;
+          }
+        } catch (e) {}
+        return DEFAULT_MACROS.slice();
+      }
+
+      function saveMacros() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.macros)); } catch (e) {}
+      }
+
+      function showToast(msg, tone) {
+        const wrap = document.getElementById('toastWrap');
+        const el = document.createElement('div');
+        el.className = 'toast' + (tone ? ' ' + tone : '');
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 220);
+        }, 2500);
+      }
+
+      function parseHex(str) {
+        const cleaned = str.replace(/[^0-9a-fA-F]/g, '');
+        if (!cleaned.length || cleaned.length % 2 !== 0) return null;
+        const arr = new Uint8Array(cleaned.length / 2);
+        for (let i = 0; i < arr.length; i++) {
+          arr[i] = parseInt(cleaned.substr(i * 2, 2), 16);
+        }
+        return arr;
+      }
+
+      function toHex(bytes) {
+        return Array.from(bytes).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
+      }
+
+      function toAscii(bytes) {
+        return Array.from(bytes).map(b => (b >= 32 && b <= 126) ? String.fromCharCode(b) : '.').join('');
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function addLog(dir, channel, bytes, note) {
+        const ts = new Date().toTimeString().slice(0, 8);
+        const hex = bytes ? toHex(bytes) : '';
+        const ascii = bytes ? toAscii(bytes) : '';
+        state.logs.unshift({ ts, dir, channel, hex, ascii, note: note || '' });
+        if (state.logs.length > 100) state.logs.pop();
+        renderLogs();
+        const mini = document.getElementById('miniRxFeed');
+        if (mini) {
+          if (dir === 'RX') {
+            mini.style.color = 'var(--emerald)';
+            mini.textContent = 'RX [' + channel + ']: ' + (hex || note);
+          } else if (dir === 'TX') {
+            mini.style.color = 'var(--cyan)';
+            mini.textContent = 'TX [' + channel + ']: ' + hex.slice(0, 35) + (hex.length > 35 ? '...' : '');
+          } else if (note) {
+            mini.style.color = 'var(--muted)';
+            mini.textContent = note;
+          }
+        }
+        if (dir === 'RX' && hex) {
+          document.getElementById('watchLastRx').textContent = hex.slice(0, 11);
+        }
+      }
+
+      function renderLogs() {
+        const box = document.getElementById('logContainer');
+        if (!state.logs.length) {
+          box.innerHTML = '<div style="color:var(--dim);text-align:center;padding:36px 8px">Nenhum pacote registrado ainda. Conecte ou ative o Simulador.</div>';
+          return;
+        }
+        box.innerHTML = state.logs.map(l => {
+          const cls = l.dir === 'TX' ? 'tag-tx' : l.dir === 'RX' ? 'tag-rx' : 'tag-sys';
+          return `
+            <div class="log-item">
+              <div class="log-meta">
+                <div><span class="tag ${cls}">${l.dir}</span><span style="color:#e2e8f0;font-weight:700">${escapeHtml(l.channel)}</span></div>
+                <span style="color:var(--dim)">${l.ts}</span>
+              </div>
+              ${l.hex ? `<div style="color:var(--cyan);word-break:break-all">${l.hex}</div>` : ''}
+              ${l.note ? `<div style="color:var(--muted);font-family:var(--sans);margin-top:2px">${escapeHtml(l.note)}</div>` : ''}
+              ${l.hex ? `<div style="color:var(--dim);font-size:10px;margin-top:2px">ASCII: ${escapeHtml(l.ascii)}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function pulseWatch(label) {
+        const frame = document.getElementById('watchFrame');
+        document.getElementById('watchEventLabel').textContent = label;
+        frame.classList.remove('watch-vibrate');
+        void frame.offsetWidth;
+        frame.classList.add('watch-vibrate');
+        if (navigator.vibrate) {
+          try { navigator.vibrate(20); } catch (e) {}
+        }
+      }
+
+      function updateConnectionUI() {
+        const dot = document.getElementById('statusDot');
+        const txt = document.getElementById('statusText');
+        const btnLabel = document.getElementById('connectBtnLabel');
+        const badge = document.getElementById('modeBadge');
+        const btIcon = document.getElementById('watchBtIcon');
+        const simBtn = document.getElementById('simModeBtn');
+
+        if (state.connected && !state.simMode) {
+          dot.className = 'dot online';
+          txt.textContent = (state.device && state.device.name) ? 'Conectado: ' + state.device.name : 'Champion Conectado';
+          btnLabel.textContent = 'Desconectar';
+          badge.textContent = 'BLE REAL';
+          badge.className = 'pill online';
+          btIcon.textContent = 'BLE ●';
+          btIcon.style.color = 'var(--emerald)';
+        } else if (state.simMode) {
+          dot.className = 'dot sim';
+          txt.textContent = 'Simulador Touch Ativo';
+          btnLabel.textContent = 'Conectar BLE';
+          badge.textContent = 'SIMULADOR';
+          badge.className = 'pill sim';
+          btIcon.textContent = 'SIM ●';
+          btIcon.style.color = 'var(--amber)';
+        } else {
+          dot.className = 'dot';
+          txt.textContent = 'Desconectado';
+          btnLabel.textContent = 'Conectar BLE';
+          badge.textContent = 'OFFLINE';
+          badge.className = 'pill';
+          btIcon.textContent = 'BLE';
+          btIcon.style.color = 'var(--dim)';
+        }
+
+        simBtn.className = state.simMode ? 'btn btn-sim active' : 'btn btn-sim';
+        document.getElementById('notifyBtnLabel').textContent = state.notifyActive ? 'Notify ON' : 'Notify OFF';
+      }
+
+      async function connectBLE() {
+        if (state.connected && state.device && state.device.gatt.connected) {
+          state.device.gatt.disconnect();
+          return;
+        }
+        if (!navigator.bluetooth) {
+          document.getElementById('bleNotice').classList.remove('hidden');
+          showToast('Web Bluetooth indisponível aqui. Use o Bluefy (iOS) ou Simulador.', 'warn');
+          return;
+        }
+        try {
+          showToast('Procurando relógio Champion...', 'info');
+          const optionalServices = [
+            UUIDS.F008_SVC,
+            UUIDS.F002_SVC,
+            UUIDS.FEE7_SVC,
+            'generic_access',
+            'device_information',
+            'battery_service'
+          ];
+          const options = state.filterOnlyChampion
+            ? { filters: [{ namePrefix: 'Champion' }, { services: [UUIDS.FEE7_SVC] }], optionalServices }
+            : { acceptAllDevices: true, optionalServices };
+
+          const device = await navigator.bluetooth.requestDevice(options);
+          state.device = device;
+          device.addEventListener('gattserverdisconnected', () => {
+            state.connected = false;
+            state.notifyActive = false;
+            state.chars = {};
+            addLog('SYS', 'BLE', null, 'Relógio desconectado.');
+            updateConnectionUI();
+          });
+
+          const server = await device.gatt.connect();
+          state.server = server;
+          state.simMode = false;
+          state.connected = true;
+
+          try {
+            const s8 = await server.getPrimaryService(UUIDS.F008_SVC);
+            state.chars.f008_rx = await s8.getCharacteristic(UUIDS.F008_RX);
+            state.chars.f008_tx = await s8.getCharacteristic(UUIDS.F008_TX);
+          } catch (e) { addLog('SYS', 'F008', null, 'Serviço F008 não encontrado.'); }
+
+          try {
+            const s2 = await server.getPrimaryService(UUIDS.F002_SVC);
+            state.chars.f002_rx = await s2.getCharacteristic(UUIDS.F002_RX);
+            state.chars.f002_tx = await s2.getCharacteristic(UUIDS.F002_TX);
+          } catch (e) { addLog('SYS', 'F002', null, 'Serviço F002 não encontrado.'); }
+
+          try {
+            const se = await server.getPrimaryService(UUIDS.FEE7_SVC);
+            try { state.chars.fec7 = await se.getCharacteristic(UUIDS.FEC7_TX); } catch (_) {}
+            try { state.chars.fec9 = await se.getCharacteristic(UUIDS.FEC9_RD); } catch (_) {}
+            try { state.chars.fea1 = await se.getCharacteristic(UUIDS.FEA1_RD); } catch (_) {}
+            try { state.chars.fea2 = await se.getCharacteristic(UUIDS.FEA2_RW); } catch (_) {}
+          } catch (e) { addLog('SYS', 'FEE7', null, 'Serviço FEE7 não encontrado.'); }
+
+          addLog('SYS', 'BLE', null, 'Conectado a ' + (device.name || 'Champion') + '. Ativando Notify...');
+          pulseWatch('Conectado!');
+          updateConnectionUI();
+          await enableAllNotifications();
+          showToast('Champion conectado e Notify ativo!', 'ok');
+        } catch (err) {
+          addLog('SYS', 'ERRO', null, err.message || 'Falha ao conectar BLE.');
+          showToast('Conexão cancelada ou indisponível.', 'warn');
+        }
+      }
+
+      async function enableAllNotifications() {
+        let enabled = 0;
+        const targets = [
+          { ch: state.chars.f008_rx, name: 'F0080002' },
+          { ch: state.chars.f002_rx, name: 'F0020002' },
+          { ch: state.chars.fea1, name: 'FEA1' }
+        ];
+        for (const t of targets) {
+          if (!t.ch) continue;
+          try {
+            await t.ch.startNotifications();
+            t.ch.removeEventListener('characteristicvaluechanged', onRxEvent);
+            t.ch.addEventListener('characteristicvaluechanged', onRxEvent);
+            enabled++;
+          } catch (e) {}
+        }
+        if (enabled > 0) {
+          state.notifyActive = true;
+          addLog('SYS', 'NOTIFY', null, 'Notify ativado automaticamente em ' + enabled + ' canal(is).');
+          updateConnectionUI();
+        }
+      }
+
+      async function writeCharSafe(ch, bytes, preferNoResp) {
+        if (!ch) throw new Error('Característica indisponível');
+        const methods = preferNoResp
+          ? ['writeValueWithoutResponse', 'writeValueWithResponse', 'writeValue']
+          : ['writeValueWithResponse', 'writeValueWithoutResponse', 'writeValue'];
+        let lastErr = null;
+        for (const m of methods) {
+          if (typeof ch[m] === 'function') {
+            try {
+              await ch[m](bytes);
+              return m;
+            } catch (e) {
+              lastErr = e;
+            }
+          }
+        }
+        throw lastErr || new Error('Método de escrita não suportado');
+      }
+
+      async function runAutoProbe() {
+        if (!state.connected && !state.simMode) {
+          showToast('Conecte ao Champion ou ative o Simulador primeiro.', 'warn');
+          return;
+        }
+        if (state.connected && !state.notifyActive) {
+          await enableAllNotifications();
+        }
+        const probes = [
+          { name: 'Handshake A1', hex: 'A1 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00' },
+          { name: 'Bateria A0', hex: 'A0 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00' },
+          { name: 'Passos A8', hex: 'A8 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00' },
+          { name: 'Query 89', hex: '89 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00' },
+          { name: 'Info F2', hex: 'F2 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00' }
+        ];
+        showToast('Sondando respostas em F0080002...', 'info');
+        for (const p of probes) {
+          const bytes = parseHex(p.hex);
+          await sendBytes('f008_write', bytes, 'Sonda: ' + p.name);
+          await new Promise(r => setTimeout(r, 450));
+        }
+        showToast('Sondagem concluída! Veja os retornos RX no Console.', 'ok');
+      }
+
+      async function toggleNotify() {
+        if (!state.connected && !state.simMode) {
+          showToast('Conecte ao relógio ou ative o Simulador primeiro.', 'warn');
+          return;
+        }
+        if (state.simMode) {
+          state.notifyActive = !state.notifyActive;
+          updateConnectionUI();
+          addLog('SYS', 'F0080002', null, state.notifyActive ? 'Notify ativado (Simulador).' : 'Notify pausado.');
+          showToast(state.notifyActive ? 'Notify ativado!' : 'Notify desativado.', 'ok');
+          return;
+        }
+        if (!state.chars.f008_rx) {
+          showToast('Característica F0080002 não encontrada.', 'err');
+          return;
+        }
+        try {
+          if (!state.notifyActive) {
+            await state.chars.f008_rx.startNotifications();
+            state.chars.f008_rx.addEventListener('characteristicvaluechanged', onRxEvent);
+            if (state.chars.f002_rx) {
+              await state.chars.f002_rx.startNotifications();
+              state.chars.f002_rx.addEventListener('characteristicvaluechanged', onRxEvent);
+            }
+            state.notifyActive = true;
+            addLog('SYS', 'NOTIFY', null, 'Escutando F0080002 e F0020002.');
+            showToast('Notify ativado no relógio!', 'ok');
+          } else {
+            await state.chars.f008_rx.stopNotifications();
+            state.chars.f008_rx.removeEventListener('characteristicvaluechanged', onRxEvent);
+            if (state.chars.f002_rx) {
+              await state.chars.f002_rx.stopNotifications();
+              state.chars.f002_rx.removeEventListener('characteristicvaluechanged', onRxEvent);
+            }
+            state.notifyActive = false;
+            addLog('SYS', 'NOTIFY', null, 'Notify desativado.');
+          }
+          updateConnectionUI();
+        } catch (e) {
+          showToast('Erro ao alternar Notify.', 'err');
+        }
+      }
+
+      function onRxEvent(event) {
+        const val = event.target.value;
+        const bytes = new Uint8Array(val.buffer, val.byteOffset, val.byteLength);
+        const shortId = event.target.uuid.slice(0, 8).toUpperCase();
+        addLog('RX', shortId, bytes);
+      }
+
+      async function readCharacteristic(key, label) {
+        if (!state.connected && !state.simMode) {
+          showToast('Conecte ao relógio ou ative o Simulador.', 'warn');
+          return;
+        }
+        if (state.simMode) {
+          if (key === 'fea1') {
+            state.simSteps += Math.floor(Math.random() * 25 + 5);
+            const b = new Uint8Array([0x01, state.simSteps & 0xFF, (state.simSteps >> 8) & 0xFF, 0x00]);
+            document.getElementById('watchSteps').textContent = String(state.simSteps);
+            addLog('RX', 'FEA1', b, 'Passos simulados: ' + state.simSteps);
+            pulseWatch(state.simSteps + ' passos');
+          } else {
+            const mac = new Uint8Array([0x33, 0x01, 0x71, 0x60, 0x0C, 0xFA]);
+            addLog('RX', 'FEC9', mac, 'MAC / ID lido (Simulador)');
+            pulseWatch('ID: 33:01:71...');
+          }
+          return;
+        }
+        const ch = state.chars[key];
+        if (!ch) {
+          showToast('Característica ' + label + ' não disponível.', 'warn');
+          return;
+        }
+        try {
+          const val = await ch.readValue();
+          const bytes = new Uint8Array(val.buffer, val.byteOffset, val.byteLength);
+          addLog('RX', label, bytes, 'Leitura concluída');
+          if (key === 'fea1' && bytes.length >= 4) {
+            const steps = bytes[1] | (bytes[2] << 8) | (bytes[3] << 16);
+            document.getElementById('watchSteps').textContent = String(steps);
+            pulseWatch(steps + ' passos');
+          } else {
+            pulseWatch(label + ' lido');
+          }
+        } catch (e) {
+          addLog('SYS', label, null, 'Erro de leitura: ' + e.message);
+          showToast('Não foi possível ler ' + label + '.', 'err');
+        }
+      }
+
+      async function sendBytes(channel, bytes, label) {
+        if (!state.connected && !state.simMode) {
+          showToast('Conecte ao relógio ou ative o Simulador primeiro.', 'warn');
+          return false;
+        }
+        const chanNames = {
+          f008_write: 'F0080003',
+          f008_wnr: 'F0080003 (NR)',
+          f002_wnr: 'F0020003',
+          fee7_fec7: 'FEC7',
+          fee7_fea2: 'FEA2'
+        };
+        const cname = chanNames[channel] || channel;
+        addLog('TX', cname, bytes, label || 'Comando');
+        pulseWatch(label || 'Comando');
+
+        if (state.simMode) {
+          setTimeout(() => {
+            const ack = new Uint8Array([0x5A, bytes[0] || 0x00, 0x00, 0x01]);
+            addLog('RX', channel.startsWith('f002') ? 'F0020002' : 'F0080002', ack, 'ACK simulado');
+          }, 150);
+          return true;
+        }
+
+        try {
+          if (channel === 'f008_write' && state.chars.f008_tx) {
+            await writeCharSafe(state.chars.f008_tx, bytes, false);
+          } else if (channel === 'f008_wnr' && state.chars.f008_tx) {
+            await writeCharSafe(state.chars.f008_tx, bytes, true);
+          } else if (channel === 'f002_wnr' && state.chars.f002_tx) {
+            await writeCharSafe(state.chars.f002_tx, bytes, true);
+          } else if (channel === 'fee7_fec7' && state.chars.fec7) {
+            await writeCharSafe(state.chars.fec7, bytes, false);
+          } else if (channel === 'fee7_fea2' && state.chars.fea2) {
+            await writeCharSafe(state.chars.fea2, bytes, false);
+          } else {
+            showToast('Canal ' + cname + ' indisponível neste relógio.', 'warn');
+            return false;
+          }
+          return true;
+        } catch (err) {
+          addLog('SYS', cname, null, 'Erro TX: ' + err.message);
+          showToast('Falha TX: ' + (err.message || 'erro BLE'), 'err');
+          return false;
+        }
+      }
+
+      function renderMacros() {
+        const grid = document.getElementById('macroGrid');
+        grid.innerHTML = state.macros.map(m => `
+          <div class="macro-wrap">
+            <button type="button" data-run-macro="${m.id}" class="macro-btn c-${m.color || 'cyan'}">
+              <div class="macro-name">${escapeHtml(m.name)}</div>
+              <div class="macro-hex">${escapeHtml(m.hex)}</div>
+            </button>
+            <button type="button" data-edit-macro="${m.id}" aria-label="Editar ${escapeHtml(m.name)}" class="macro-edit">
+              <svg class="svg-ico svg-sm" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            </button>
+          </div>
+        `).join('');
+      }
+
+      function openMacroModal(macro) {
+        document.getElementById('macroModalTitle').textContent = macro ? 'Editar Botão Touch' : 'Novo Botão Touch';
+        document.getElementById('macroIdInput').value = macro ? macro.id : '';
+        document.getElementById('macroNameInput').value = macro ? macro.name : '';
+        document.getElementById('macroChannelInput').value = macro ? macro.channel : 'f008_write';
+        document.getElementById('macroColorInput').value = macro ? macro.color : 'cyan';
+        document.getElementById('macroHexInput').value = macro ? macro.hex : 'A5 01 00 01';
+        document.getElementById('deleteMacroBtn').classList.toggle('hidden', !macro);
+        document.getElementById('macroModal').classList.remove('hidden');
+      }
+
+      function closeMacroModal() {
+        document.getElementById('macroModal').classList.add('hidden');
+      }
+
+      function buildHexKeypad() {
+        const keys = ['0','1','2','3','4','5','6','7','8','9','A','B','C','D','E','F'];
+        document.getElementById('hexKeypad').innerHTML = keys.map(k =>
+          `<button type="button" data-hex-key="${k}" class="hex-key">${k}</button>`
+        ).join('');
+      }
+
+      function drawWatchface() {
+        const canvas = document.getElementById('wfCanvas');
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        const c1 = document.getElementById('wfColor1').value;
+        const c2 = document.getElementById('wfColor2').value;
+        const accent = document.getElementById('wfAccent').value;
+        const style = document.getElementById('wfStyleSelect').value;
+        const label = document.getElementById('wfLabelInput').value || '';
+        const showStats = document.getElementById('wfShowStats').checked;
+        const showRing = document.getElementById('wfShowRing').checked;
+
+        ctx.clearRect(0, 0, w, h);
+
+        if (state.wfBgImg) {
+          const img = state.wfBgImg;
+          const scale = Math.max(w / img.width, h / img.height);
+          const iw = img.width * scale;
+          const ih = img.height * scale;
+          ctx.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
+          ctx.fillStyle = 'rgba(0,0,0,0.45)';
+          ctx.fillRect(0, 0, w, h);
+        } else {
+          const grad = ctx.createLinearGradient(0, 0, w, h);
+          grad.addColorStop(0, c1);
+          grad.addColorStop(1, c2);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        if (showRing) {
+          ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.arc(w / 2, h / 2, 92, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.arc(w / 2, h / 2, 92, -Math.PI / 2, Math.PI * 0.75);
+          ctx.stroke();
+        }
+
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const dateStr = now.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }).toUpperCase();
+
+        ctx.textAlign = 'center';
+        if (style === 'minimal') {
+          ctx.font = '800 54px -apple-system, sans-serif';
+          ctx.fillStyle = accent;
+          ctx.fillText(hh + ':' + mm, w / 2, 95);
+          ctx.font = '600 13px monospace';
+          ctx.fillStyle = 'rgba(255,255,255,0.82)';
+          ctx.fillText(label, w / 2, 128);
+        } else if (style === 'hud') {
+          ctx.font = '700 12px monospace';
+          ctx.fillStyle = 'rgba(255,255,255,0.78)';
+          ctx.fillText(label, w / 2, 74);
+          ctx.font = '800 56px monospace';
+          ctx.fillStyle = accent;
+          ctx.fillText(hh, w / 2, 134);
+          ctx.fillText(mm, w / 2, 188);
+        } else {
+          ctx.font = '700 12px monospace';
+          ctx.fillStyle = 'rgba(255,255,255,0.82)';
+          ctx.fillText(label, w / 2, 90);
+          ctx.font = '800 58px -apple-system, sans-serif';
+          ctx.fillStyle = accent;
+          ctx.fillText(hh + ':' + mm, w / 2, 156);
+        }
+
+        if (showStats) {
+          ctx.font = '600 12px monospace';
+          ctx.fillStyle = 'rgba(255,255,255,0.86)';
+          ctx.fillText(dateStr, w / 2, 224);
+          ctx.fillStyle = '#34d399';
+          ctx.fillText('STP ' + state.simSteps, w / 2, 246);
+        }
+      }
+
+      function canvasToRgb565() {
+        const canvas = document.getElementById('wfCanvas');
+        const ctx = canvas.getContext('2d');
+        const img = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        const out = new Uint8Array(canvas.width * canvas.height * 2);
+        let j = 0;
+        for (let i = 0; i < img.length; i += 4) {
+          const r = img[i] >> 3;
+          const g = img[i + 1] >> 2;
+          const b = img[i + 2] >> 3;
+          const rgb565 = (r << 11) | (g << 5) | b;
+          out[j++] = (rgb565 >> 8) & 0xFF;
+          out[j++] = rgb565 & 0xFF;
+        }
+        return out;
+      }
+
+      async function streamWatchface() {
+        if (state.streaming) return;
+        if (!state.connected && !state.simMode) {
+          showToast('Conecte ao relógio ou ative o Simulador primeiro.', 'warn');
+          return;
+        }
+        state.streaming = true;
+        const bin = canvasToRgb565();
+        const chunkSize = parseInt(document.getElementById('wfChunkSize').value, 10) || 128;
+        const wrap = document.getElementById('streamProgressWrap');
+        const bar = document.getElementById('streamProgressBar');
+        const pctEl = document.getElementById('streamProgressPct');
+        wrap.classList.remove('hidden');
+
+        const totalBytes = state.simMode ? Math.min(bin.length, chunkSize * 24) : bin.length;
+        addLog('SYS', 'F0020003', null, 'Enviando ' + bin.length + ' bytes RGB565 (blocos de ' + chunkSize + 'B).');
+
+        for (let offset = 0; offset < totalBytes; offset += chunkSize) {
+          const slice = bin.slice(offset, Math.min(offset + chunkSize, totalBytes));
+          if (!state.simMode && state.chars.f002_tx) {
+            try {
+              if (state.chars.f002_tx.writeValueWithoutResponse) {
+                await state.chars.f002_tx.writeValueWithoutResponse(slice);
+              } else {
+                await state.chars.f002_tx.writeValue(slice);
+              }
+            } catch (e) {
+              addLog('SYS', 'F0020003', null, 'Envio interrompido: ' + e.message);
+              showToast('Erro durante envio BLE.', 'err');
+              state.streaming = false;
+              return;
+            }
+          }
+          const pct = Math.min(100, Math.round(((offset + slice.length) / totalBytes) * 100));
+          bar.style.width = pct + '%';
+          pctEl.textContent = pct + '%';
+          await new Promise(r => setTimeout(r, state.simMode ? 35 : 14));
+        }
+
+        addLog('SYS', 'F0020003', null, 'Envio de blocos concluído.');
+        showToast('Stream RGB565 finalizado!', 'ok');
+        pulseWatch('Watchface enviada');
+        state.streaming = false;
+      }
+
+      function updateMirrorClock() {
+        const now = new Date();
+        document.getElementById('watchClock').textContent = now.toTimeString().slice(0, 5);
+        document.getElementById('watchDate').textContent = now.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+        drawWatchface();
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('Log copiado!', 'ok'); } catch (e) {}
+        ta.remove();
+      }
+
+      function initEvents() {
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = btn.dataset.tab;
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById('tab-' + target).classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(b => {
+              b.classList.toggle('active', b.dataset.tab === target);
+            });
+            if (target === 'watchface') drawWatchface();
+          });
+        });
+
+        document.getElementById('filterChampionBtn').addEventListener('click', () => {
+          state.filterOnlyChampion = true;
+          document.getElementById('filterChampionBtn').classList.add('active');
+          document.getElementById('filterAllBtn').classList.remove('active');
+        });
+        document.getElementById('filterAllBtn').addEventListener('click', () => {
+          state.filterOnlyChampion = false;
+          document.getElementById('filterAllBtn').classList.add('active');
+          document.getElementById('filterChampionBtn').classList.remove('active');
+        });
+
+        document.getElementById('connectBtn').addEventListener('click', connectBLE);
+
+        document.getElementById('simModeBtn').addEventListener('click', () => {
+          if (state.connected && state.device && state.device.gatt.connected) {
+            state.device.gatt.disconnect();
+          }
+          state.simMode = !state.simMode;
+          state.notifyActive = state.simMode;
+          updateConnectionUI();
+          if (state.simMode) {
+            document.getElementById('watchSteps').textContent = String(state.simSteps);
+            pulseWatch('Simulador pronto');
+            addLog('SYS', 'SIM', null, 'Modo Simulador ativado para testes touch.');
+            showToast('Modo Simulador ativado!', 'ok');
+          } else {
+            document.getElementById('watchEventLabel').textContent = 'Pronto para conectar';
+          }
+        });
+
+        document.getElementById('btnReadSteps').addEventListener('click', () => readCharacteristic('fea1', 'FEA1'));
+        document.getElementById('btnReadMac').addEventListener('click', () => readCharacteristic('fec9', 'FEC9'));
+        document.getElementById('btnToggleNotify').addEventListener('click', toggleNotify);
+        document.getElementById('btnAutoProbe').addEventListener('click', runAutoProbe);
+
+        document.getElementById('macroGrid').addEventListener('click', (e) => {
+          const editBtn = e.target.closest('[data-edit-macro]');
+          if (editBtn) {
+            const m = state.macros.find(x => x.id === editBtn.dataset.editMacro);
+            if (m) openMacroModal(m);
+            return;
+          }
+          const runBtn = e.target.closest('[data-run-macro]');
+          if (runBtn) {
+            const m = state.macros.find(x => x.id === runBtn.dataset.runMacro);
+            if (!m) return;
+            const bytes = parseHex(m.hex);
+            if (!bytes) { showToast('HEX inválido neste botão.', 'err'); return; }
+            sendBytes(m.channel, bytes, m.name);
+          }
+        });
+
+        document.getElementById('openAddMacroBtn').addEventListener('click', () => openMacroModal(null));
+        document.getElementById('closeMacroModalBtn').addEventListener('click', closeMacroModal);
+        document.getElementById('cancelMacroBtn').addEventListener('click', closeMacroModal);
+
+        document.getElementById('saveMacroBtn').addEventListener('click', () => {
+          const id = document.getElementById('macroIdInput').value;
+          const name = document.getElementById('macroNameInput').value.trim();
+          const channel = document.getElementById('macroChannelInput').value;
+          const color = document.getElementById('macroColorInput').value;
+          const bytes = parseHex(document.getElementById('macroHexInput').value.trim());
+
+          if (!name) { showToast('Dê um nome para o botão.', 'warn'); return; }
+          if (!bytes) { showToast('Digite pares HEX válidos (ex: A5 01 00).', 'err'); return; }
+          const formattedHex = toHex(bytes);
+
+          if (id) {
+            const idx = state.macros.findIndex(x => x.id === id);
+            if (idx >= 0) state.macros[idx] = { ...state.macros[idx], name, channel, color, hex: formattedHex };
+          } else {
+            state.macros.push({ id: 'm_' + Date.now(), name, channel, color, hex: formattedHex });
+          }
+          saveMacros();
+          renderMacros();
+          closeMacroModal();
+          showToast('Botão salvo!', 'ok');
+        });
+
+        document.getElementById('deleteMacroBtn').addEventListener('click', () => {
+          const id = document.getElementById('macroIdInput').value;
+          state.macros = state.macros.filter(x => x.id !== id);
+          saveMacros();
+          renderMacros();
+          closeMacroModal();
+          showToast('Botão removido.', 'info');
+        });
+
+        document.getElementById('sendQuickTextBtn').addEventListener('click', () => {
+          const text = document.getElementById('quickTextInput').value.trim();
+          if (!text) { showToast('Digite uma mensagem primeiro.', 'warn'); return; }
+          const enc = new TextEncoder().encode(text);
+          sendBytes('f008_write', enc, 'Texto: ' + text.slice(0, 14));
+          document.getElementById('quickTextInput').value = '';
+        });
+
+        document.getElementById('hexKeypad').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-hex-key]');
+          if (!btn) return;
+          const input = document.getElementById('hexInput');
+          const clean = input.value.replace(/[^0-9a-fA-F]/g, '') + btn.dataset.hexKey;
+          input.value = clean.replace(/(.{2})/g, '$1 ').trim();
+        });
+
+        document.getElementById('clearHexBtn').addEventListener('click', () => {
+          document.getElementById('hexInput').value = '';
+        });
+
+        document.getElementById('sendHexBtn').addEventListener('click', () => {
+          const channel = document.getElementById('channelSelect').value;
+          const bytes = parseHex(document.getElementById('hexInput').value);
+          if (!bytes) { showToast('HEX inválido (use pares de 2 dígitos).', 'err'); return; }
+          sendBytes(channel, bytes, 'Console HEX');
+        });
+
+        document.getElementById('clearLogBtn').addEventListener('click', () => {
+          state.logs = [];
+          renderLogs();
+        });
+
+        document.getElementById('copyLogBtn').addEventListener('click', () => {
+          const text = state.logs.map(l => `[${l.ts}] ${l.dir} ${l.channel}: ${l.hex} ${l.note}`).join('\n');
+          if (!text) { showToast('Log vazio.', 'warn'); return; }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => showToast('Log copiado!', 'ok')).catch(() => fallbackCopy(text));
+          } else {
+            fallbackCopy(text);
+          }
+        });
+
+        ['wfColor1', 'wfColor2', 'wfAccent', 'wfStyleSelect', 'wfLabelInput', 'wfShowStats', 'wfShowRing'].forEach(id => {
+          document.getElementById(id).addEventListener('input', drawWatchface);
+          document.getElementById(id).addEventListener('change', drawWatchface);
+        });
+
+        document.getElementById('wfChunkSize').addEventListener('input', (e) => {
+          document.getElementById('wfChunkVal').textContent = e.target.value;
+        });
+
+        document.getElementById('wfBgInput').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => { state.wfBgImg = img; drawWatchface(); };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+
+        document.getElementById('downloadBinBtn').addEventListener('click', () => {
+          const bin = canvasToRgb565();
+          const blob = new Blob([bin], { type: 'application/octet-stream' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'champion_watchface_240x280_rgb565.bin';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('RGB565 gerado (' + bin.length + ' bytes).', 'ok');
+        });
+
+        document.getElementById('streamWfBtn').addEventListener('click', streamWatchface);
+
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state.macros, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'champion_ble_macros.json';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('Backup JSON exportado!', 'ok');
+        });
+
+        document.getElementById('importJsonInput').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const data = JSON.parse(reader.result);
+              if (!Array.isArray(data)) throw new Error('Formato inválido');
+              state.macros = data;
+              saveMacros();
+              renderMacros();
+              showToast('Botões importados com sucesso!', 'ok');
+            } catch (err) {
+              showToast('Arquivo JSON inválido.', 'err');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        if (!navigator.bluetooth) {
+          document.getElementById('bleNotice').classList.remove('hidden');
+        }
+        buildHexKeypad();
+        renderMacros();
+        renderLogs();
+        updateConnectionUI();
+        updateMirrorClock();
+        initEvents();
+        setInterval(updateMirrorClock, 15000);
+      });
+    })();
+  </script>
+</body>
+</html>
